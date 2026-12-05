@@ -1,23 +1,250 @@
+---
+import '@fontsource-variable/space-grotesk';
+import Background from '../components/Background.astro';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'Jip | Portfolio',
+	description = 'Student software developer: games, mods and homelab projects.',
+} = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="description" content={description} />
+	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+	<title>{title}</title>
+	<script is:inline>
+		document.documentElement.classList.add('js');
+		var fromMatch = document.referrer && new URL(document.referrer).pathname.match(/^\/projects\/([^/]+)/);
+		if (fromMatch) {
+			document.documentElement.classList.add('from-project');
+			document.documentElement.dataset.fromProject = fromMatch[1];
+		}
+	</script>
+</head>
+<body>
+<Background />
+<slot name="header" />
+<div class="page">
+	<slot />
+</div>
+</body>
 </html>
 
-<style>
-	html,
+<style is:global>
+	h2::after {
+		content: '';
+		display: block;
+		width: 3rem;
+		height: 3px;
+		margin-top: 0.5rem;
+		border-radius: 3px;
+		background: linear-gradient(90deg, var(--accent), #b36bff);
+	}
+	:root {
+		--surface: rgba(24, 27, 34, 0.55);
+		--bg: #0f1115;
+		--text: #e6e8ee;
+		--muted: #9aa1b2;
+		--accent: #7c9cff;
+		--radius: 12px;
+		--max-width: 960px;
+	}
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	html {
+		scroll-behavior: smooth;
+	}
+
 	body {
 		margin: 0;
-		width: 100%;
+		background: var(--bg);
+		color: var(--text);
+		font-family: 'Space Grotesk Variable', system-ui, sans-serif;
+		line-height: 1.6;
+	}
+
+	a {
+		color: var(--accent);
+	}
+	.js [data-reveal] {
+		opacity: 0;
+		transform: translateY(24px);
+		transition:
+			opacity 0.6s ease,
+			transform 0.6s ease;
+	}
+
+	.js [data-reveal].revealed {
+		opacity: 1;
+		transform: none;
+		transition-delay: var(--delay, 0ms);
+	}
+
+	/* Desktop: replace the browser's own edge behaviour with our rubber band */
+	@media (hover: hover) and (pointer: fine) {
+		html {
+			overscroll-behavior-y: none;
+		}
+	}
+
+	/* Smooth transitions between pages (View Transitions API) */
+	@view-transition {
+		navigation: auto;
+	}
+
+	::view-transition-group(*) {
+		animation-duration: 0.5s;
+		animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-duration: 0.35s;
+	}
+
+	/* The clicked card grows into the project page (and shrinks back) */
+	::view-transition-group(.card) {
+		animation-duration: 0.55s;
+	}
+
+	::view-transition-image-pair(.card) {
+		overflow: hidden;
+		border-radius: var(--radius);
+	}
+
+	::view-transition-old(.card),
+	::view-transition-new(.card) {
 		height: 100%;
+		object-fit: none;
+		object-position: top left;
+	}
+
+	::view-transition-old(.card) {
+		animation: vt-fade-out 0.2s ease both;
+	}
+
+	::view-transition-new(.card) {
+		animation: vt-fade-in 0.3s 0.2s ease both;
+	}
+
+	@keyframes vt-fade-out {
+		to {
+			opacity: 0;
+		}
+	}
+
+	@keyframes vt-fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	/* Coming back from a project: show everything at once so the card can shrink into place */
+	.from-project [data-reveal] {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		@view-transition {
+			navigation: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.js [data-reveal] {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
 	}
 </style>
+<script>
+	// Fade elements in when they enter the screen, and out again when they leave
+	const observer = new IntersectionObserver(
+		(entries) => {
+			entries.forEach((entry) => {
+				entry.target.classList.toggle('revealed', entry.isIntersecting);
+			});
+		},
+		{ threshold: 0.15, rootMargin: '0px 0px -10% 0px' },
+	);
+
+	document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+
+	// Leaving for a project page: give only the clicked card the transition name
+	window.addEventListener('pageswap', (event: any) => {
+		const url = event.activation?.entry?.url;
+		if (!url) return;
+		const id = new URL(url).pathname.match(/^\/projects\/([^/]+)/)?.[1];
+		if (!id) return;
+		const card = document.querySelector<HTMLElement>(`[data-project-id="${id}"]`);
+		if (card) {
+			card.style.viewTransitionName = `card-${id}`;
+			card.style.setProperty('view-transition-class', 'card');
+		}
+	});
+
+	if (document.documentElement.classList.contains('from-project')) {
+		setTimeout(() => {
+			document.documentElement.classList.remove('from-project');
+			delete document.documentElement.dataset.fromProject;
+		}, 800);
+	}
+
+	// Rubber band: stretch the page past the top/bottom edge, then spring back
+	const page = document.querySelector<HTMLElement>('.page');
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+	if (page && finePointer && !reduceMotion) {
+		const maxStretch = 120;
+		let pull = 0;
+		let releaseTimer: number | undefined;
+
+		const atTop = () => window.scrollY <= 0;
+		const atBottom = () =>
+			Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+
+		// The further you pull, the harder it gets (like a real rubber band)
+		const resist = (x: number) => Math.sign(x) * maxStretch * (1 - Math.exp(-Math.abs(x) / maxStretch));
+
+		const release = () => {
+			pull = 0;
+			page.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)';
+			page.style.transform = '';
+		};
+
+		window.addEventListener(
+			'wheel',
+			(event) => {
+				const pullingDown = event.deltaY < 0 && atTop();
+				const pullingUp = event.deltaY > 0 && atBottom();
+				if (!pullingDown && !pullingUp) return;
+
+				pull -= event.deltaY * 0.5;
+				page.style.transition = 'none';
+				page.style.transform = `translateY(${resist(pull)}px)`;
+
+				window.clearTimeout(releaseTimer);
+				releaseTimer = window.setTimeout(release, 120);
+			},
+			{ passive: true },
+		);
+	}
+</script>

@@ -1,0 +1,68 @@
+<div class="bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+</div>
+
+<style>
+    .bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .blob {
+        position: absolute;
+        width: 40vmax;
+        height: 40vmax;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: 0.35;
+        animation: drift 22s ease-in-out infinite alternate;
+    }
+
+    .blob-1 {
+        background: #7c9cff;
+        top: -15%;
+        left: -10%;
+    }
+
+    .blob-2 {
+        background: #b36bff;
+        bottom: -20%;
+        right: -10%;
+        animation-duration: 28s;
+        animation-delay: -6s;
+    }
+
+    .blob-3 {
+        background: #2dd4bf;
+        top: 35%;
+        left: 35%;
+        width: 28vmax;
+        height: 28vmax;
+        opacity: 0.2;
+        animation-duration: 34s;
+        animation-delay: -12s;
+    }
+
+    @keyframes drift {
+        0% {
+            transform: translate(0, 0) scale(1);
+        }
+        50% {
+            transform: translate(8vw, 6vh) scale(1.1);
+        }
+        100% {
+            transform: translate(-6vw, 10vh) scale(0.95);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .blob {
+            animation: none;
+        }
+    }
+</style>

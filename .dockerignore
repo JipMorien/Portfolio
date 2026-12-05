@@ -1,0 +1,9 @@
+node_modules
+dist
+.astro
+.git
+.idea
+.env
+.env.production
+Dockerfile
+.dockerignore

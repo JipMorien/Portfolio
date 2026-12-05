@@ -1,0 +1,196 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+	const projects = await getCollection('projects');
+	return projects.map((project) => ({
+		params: { id: project.id },
+		props: { project },
+	}));
+}
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, tags, year, link, repos } = project.data;
+---
+
+<Layout title={`${title} | Jip`} description={summary}>
+	<main
+		class="project"
+		style={`view-transition-name: card-${project.id}; view-transition-class: card;`}
+	>
+		<a href="/#projects" class="back">← All projects</a>
+
+		<header class="intro">
+			<p class="year">{year}</p>
+			<h1>{title}</h1>
+			<p class="summary">{summary}</p>
+
+			<ul class="tags">
+				{tags.map((tag) => <li>{tag}</li>)}
+			</ul>
+
+			{(link || repos.length > 0) && (
+				<div class="links">
+					{link && (
+						<a href={link} target="_blank" rel="noopener noreferrer" class="button primary">
+							Live demo ↗
+						</a>
+					)}
+					{repos.map((repo) => (
+						<a href={repo.url} target="_blank" rel="noopener noreferrer" class="button secondary">
+							{repo.label} repo ↗
+						</a>
+					))}
+				</div>
+			)}
+		</header>
+
+		<article class="content">
+			<Content />
+		</article>
+	</main>
+</Layout>
+
+<style>
+	.project {
+		max-width: 860px;
+		min-height: calc(100vh - 4rem);
+		margin: 2rem auto;
+		padding: 3rem clamp(1.5rem, 5vw, 4rem) 5rem;
+		background: var(--surface);
+		backdrop-filter: blur(12px);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: var(--radius);
+	}
+
+	@media (max-width: 720px) {
+		.project {
+			margin: 0;
+			min-height: 100vh;
+			border-radius: 0;
+			border: none;
+		}
+	}
+
+	.back {
+		display: inline-block;
+		color: var(--muted);
+		text-decoration: none;
+		margin-bottom: 3rem;
+		transition: color 0.2s, transform 0.2s;
+	}
+
+	.back:hover {
+		color: var(--text);
+		transform: translateX(-4px);
+	}
+
+	.year {
+		color: var(--accent);
+		font-weight: 600;
+		margin: 0;
+	}
+
+	h1 {
+		font-size: clamp(2.25rem, 6vw, 3.5rem);
+		line-height: 1.1;
+		margin: 0.25rem 0 1rem;
+	}
+
+	.summary {
+		font-size: 1.2rem;
+		color: var(--muted);
+		margin: 0 0 1.5rem;
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		list-style: none;
+		margin: 0 0 2rem;
+		padding: 0;
+	}
+
+	.tags li {
+		font-size: 0.85rem;
+		color: var(--accent);
+		border: 1px solid var(--accent);
+		border-radius: 999px;
+		padding: 0.1rem 0.7rem;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	.button {
+		padding: 0.6rem 1.25rem;
+		border-radius: var(--radius);
+		font-weight: 600;
+		text-decoration: none;
+		transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+	}
+
+	.button:hover {
+		transform: translateY(-2px);
+	}
+
+	.primary {
+		background: linear-gradient(135deg, #7c9cff, #b36bff);
+		color: #fff;
+	}
+
+	.secondary {
+		border: 1px solid var(--muted);
+		color: var(--text);
+	}
+
+	.secondary:hover {
+		background: var(--surface);
+	}
+
+	.intro {
+		padding-bottom: 2.5rem;
+		margin-bottom: 2.5rem;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	/* Styles for the Markdown text from the project file */
+	.content {
+		font-size: 1.05rem;
+	}
+
+	.content :global(p) {
+		color: var(--muted);
+		margin: 0 0 1.25rem;
+	}
+
+	.content :global(h2) {
+		font-size: 1.6rem;
+		margin: 2.5rem 0 1rem;
+	}
+
+	.content :global(img),
+	.content :global(video) {
+		max-width: 100%;
+		border-radius: var(--radius);
+		margin: 1rem 0;
+	}
+
+	.content :global(code) {
+		background: var(--surface);
+		padding: 0.1rem 0.4rem;
+		border-radius: 6px;
+		font-size: 0.9em;
+	}
+</style>

@@ -1,0 +1,94 @@
+---
+const paragraphs = [
+    "I'm an ICT student at Fontys who got into programming through games. What started with modding the games I played turned into building my own: from a Roblox game to procedurally generated dungeons in Godot.",
+    "Outside of school I run a homelab on an old gaming PC: Proxmox, Docker, a media server and a handful of self-hosted services. It's where I learn the stuff that doesn't fit in a classroom, like networking, Linux and keeping things running.",
+    "I like projects where I can see the result straight away, and I'm always looking for the next thing to build.",
+];
+
+const skills = [
+    { category: 'Languages', items: ['Java', 'C#', 'Lua (Luau)', 'GDScript', 'TypeScript'] },
+    { category: 'Game dev', items: ['Godot', 'Roblox Studio', 'Unity', 'Fabric (Minecraft)'] },
+    { category: 'Web', items: ['Astro', 'Vue / Nuxt', 'HTML & CSS'] },
+    { category: 'Infrastructure', items: ['Docker', 'Proxmox', 'Linux', 'Tailscale', 'Caddy'] },
+];
+---
+
+<section id="about" class="about" data-reveal>
+    <h2>About me</h2>
+
+    <div class="grid">
+        <div class="text">
+            {paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+
+        <div class="skills">
+            {skills.map((group) => (
+                    <div class="group">
+                        <h3>{group.category}</h3>
+                        <ul>
+                            {group.items.map((item) => <li>{item}</li>)}
+                        </ul>
+                    </div>
+            ))}
+        </div>
+    </div>
+</section>
+
+<style>
+    .about {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 4rem 1.5rem;
+        scroll-margin-top: 4rem;
+    }
+
+    h2 {
+        font-size: 2rem;
+        margin: 0 0 2rem;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: 3fr 2fr;
+        gap: 3rem;
+    }
+
+    .text p {
+        margin: 0 0 1rem;
+        color: var(--muted);
+    }
+
+    .group {
+        margin-bottom: 1.5rem;
+    }
+
+    h3 {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin: 0 0 0.5rem;
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    li {
+        background: var(--surface);
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 720px) {
+        .grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

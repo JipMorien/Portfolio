@@ -1,0 +1,167 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+    project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, summary, tags, year, link, featured } = project.data;
+---
+
+<article
+    class:list={['card', { featured }]}
+    data-glow
+    data-project-id={project.id}
+>
+    <div class="top">
+        <h3><a href={`/projects/${project.id}`} class="title-link">{title}</a></h3>
+        <span class="year">{year}</span>
+    </div>
+
+    <p class="summary">{summary}</p>
+
+    <ul class="tags">
+        {tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+
+    <div class="links">
+        <a href={`/projects/${project.id}`} class="details">Read more →</a>
+        {link && (
+                <a href={link} target="_blank" rel="noopener noreferrer" class="live">
+                    Live demo ↗
+                </a>
+        )}
+    </div>
+</article>
+
+<style>
+    .card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+                350px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(124, 156, 255, 0.18),
+                transparent 45%
+        );
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+    }
+
+    .card:hover::before {
+        opacity: 1;
+    }
+
+    .card > * {
+        position: relative;
+        z-index: 1;
+    }
+    .card {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        background: var(--surface);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(12px);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        transition: transform 0.2s, border-color 0.2s;
+        height: 100%;
+    }
+
+    .card:hover {
+        transform: translateY(-4px);
+        border-color: var(--muted);
+    }
+
+    .featured {
+        border-color: var(--accent);
+    }
+
+    .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1.25rem;
+    }
+
+    .year {
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .summary {
+        margin: 0;
+        color: var(--muted);
+        flex-grow: 1;
+    }
+
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .tags li {
+        font-size: 0.8rem;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        padding: 0.1rem 0.6rem;
+    }
+
+    .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-weight: 600;
+    }
+
+    .links a {
+        text-decoration: none;
+    }
+
+    .links a:hover {
+        text-decoration: underline;
+    }
+
+    .title-link {
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    .title-link:hover {
+        color: var(--accent);
+    }
+
+    .details {
+        color: var(--accent);
+    }
+
+    .live {
+        color: var(--text);
+    }
+</style>
+<script>
+    const cards = document.querySelectorAll<HTMLElement>('[data-glow]');
+
+    cards.forEach((card) => {
+        card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);
+        });
+    });
+</script>

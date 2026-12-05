@@ -1,0 +1,102 @@
+---
+const email = 'jip.morien04@gmail.com';
+
+const socials = [
+    { label: 'GitHub', href: 'https://github.com/JipMorien' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jip-morien-66920b436/' },
+];
+---
+
+<section id="contact" class="contact" data-reveal>
+    <h2>Get in touch</h2>
+    <p class="text">
+        Looking for an intern, a teammate for a game jam, or just want to talk about a project?
+        Send me a message.
+    </p>
+
+    <a href={`mailto:${email}`} class="email">{email}</a>
+
+    <ul class="socials">
+        {socials.map((social) => (
+                <li>
+                    <a href={social.href} target="_blank" rel="noopener noreferrer">
+                        {social.label} ↗
+                    </a>
+                </li>
+        ))}
+    </ul>
+</section>
+
+<footer class="footer">
+    <p>© {new Date().getFullYear()} Jip · Self-hosted on my homelab</p>
+</footer>
+
+<style>
+    h2::after {
+        margin-inline: auto;
+    }
+    .contact {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 4rem 1.5rem 6rem;
+        text-align: center;
+        scroll-margin-top: 4rem;
+    }
+
+    h2 {
+        font-size: 2rem;
+        margin: 0 0 1rem;
+    }
+
+    .text {
+        color: var(--muted);
+        max-width: 32rem;
+        margin: 0 auto 2rem;
+    }
+
+    .email {
+        display: inline-block;
+        font-size: 1.25rem;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        text-decoration: none;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .email:hover {
+        background: var(--accent);
+        color: var(--bg);
+    }
+
+    .socials {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        list-style: none;
+        margin: 2rem 0 0;
+        padding: 0;
+    }
+
+    .socials a {
+        color: var(--muted);
+        text-decoration: none;
+    }
+
+    .socials a:hover {
+        color: var(--text);
+    }
+
+    .footer {
+        border-top: 1px solid var(--surface);
+        text-align: center;
+        padding: 2rem 1.5rem;
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .footer p {
+        margin: 0;
+    }
+</style>
