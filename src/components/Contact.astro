@@ -1,102 +1,156 @@
 ---
 const email = 'jip.morien04@gmail.com';
 
-const socials = [
-    { label: 'GitHub', href: 'https://github.com/JipMorien' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jip-morien-66920b436/' },
+const links = [
+	{ key: 'email', label: email, href: `mailto:${email}` },
+	{ key: 'github', label: 'github.com/JipMorien', href: 'https://github.com/JipMorien' },
+	{ key: 'linkedin', label: 'linkedin.com/in/jip-morien', href: 'https://www.linkedin.com/in/jip-morien-66920b436/' },
 ];
 ---
 
-<section id="contact" class="contact" data-reveal>
-    <h2>Get in touch</h2>
-    <p class="text">
-        Looking for an intern, a teammate for a game jam, or just want to talk about a project?
-        Send me a message.
-    </p>
+<section id="contact" class="contact section" data-reveal>
+	<h2 class="prompt">
+		<span class="host">jip@homelab</span><span class="path">~</span><span class="sign">$</span><span class="cmd">./contact.sh</span>
+	</h2>
 
-    <a href={`mailto:${email}`} class="email">{email}</a>
+	<p class="text">
+		Looking for an intern, a teammate for a game jam, or just want to talk about a project?
+		Send me a message.
+	</p>
 
-    <ul class="socials">
-        {socials.map((social) => (
-                <li>
-                    <a href={social.href} target="_blank" rel="noopener noreferrer">
-                        {social.label} ↗
-                    </a>
-                </li>
-        ))}
-    </ul>
+	<ul class="links">
+		{links.map((link) => (
+			<li>
+				<span class="key">{link.key}</span>
+				<a
+					href={link.href}
+					{...(link.key !== 'email' && { target: '_blank', rel: 'noopener noreferrer' })}
+				>
+					{link.label}{link.key !== 'email' && <span aria-hidden="true"> ↗</span>}
+				</a>
+			</li>
+		))}
+	</ul>
+
+	<p class="exit"><span class="dim">[process exited with code 0]</span></p>
 </section>
 
-<footer class="footer">
-    <p>© {new Date().getFullYear()} Jip · Self-hosted on my homelab</p>
+<footer class="status">
+	<div class="inner">
+		<span><span class="dot" aria-hidden="true">●</span> online</span>
+		<span class="mid">self-hosted on my homelab</span>
+		<span>© {new Date().getFullYear()} Jip Morien</span>
+	</div>
 </footer>
 
 <style>
-    h2::after {
-        margin-inline: auto;
-    }
-    .contact {
-        max-width: var(--max-width);
-        margin: 0 auto;
-        padding: 4rem 1.5rem 6rem;
-        text-align: center;
-        scroll-margin-top: 4rem;
-    }
+	.contact {
+		padding-bottom: 6rem;
+	}
 
-    h2 {
-        font-size: 2rem;
-        margin: 0 0 1rem;
-    }
+	.text {
+		color: var(--muted);
+		max-width: 46ch;
+		margin: 0 0 2rem;
+	}
 
-    .text {
-        color: var(--muted);
-        max-width: 32rem;
-        margin: 0 auto 2rem;
-    }
+	.links {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--panel);
+		max-width: 34rem;
+	}
 
-    .email {
-        display: inline-block;
-        font-size: 1.25rem;
-        font-weight: 600;
-        padding: 0.75rem 1.5rem;
-        border: 1px solid var(--accent);
-        border-radius: var(--radius);
-        text-decoration: none;
-        transition: background 0.2s, color 0.2s;
-    }
+	.links li {
+		display: grid;
+		grid-template-columns: 10ch 1fr;
+		border-bottom: 1px solid var(--line);
+	}
 
-    .email:hover {
-        background: var(--accent);
-        color: var(--bg);
-    }
+	.links li:last-child {
+		border-bottom: none;
+	}
 
-    .socials {
-        display: flex;
-        justify-content: center;
-        gap: 1.5rem;
-        list-style: none;
-        margin: 2rem 0 0;
-        padding: 0;
-    }
+	.key {
+		padding: 0.8rem 1rem;
+		color: var(--dim);
+		font-size: 0.85rem;
+	}
 
-    .socials a {
-        color: var(--muted);
-        text-decoration: none;
-    }
+	.links a {
+		padding: 0.8rem 1rem;
+		color: var(--text);
+		text-decoration: none;
+		overflow-wrap: anywhere;
+		transition: color 0.15s, background 0.15s;
+	}
 
-    .socials a:hover {
-        color: var(--text);
-    }
+	.links a:hover {
+		color: var(--bg);
+		background: var(--accent);
+	}
 
-    .footer {
-        border-top: 1px solid var(--surface);
-        text-align: center;
-        padding: 2rem 1.5rem;
-        color: var(--muted);
-        font-size: 0.85rem;
-    }
+	.exit {
+		margin: 2rem 0 0;
+		font-size: 0.8rem;
+	}
 
-    .footer p {
-        margin: 0;
-    }
+	.dim {
+		color: var(--dim);
+	}
+
+	.status {
+		border-top: 1px solid var(--line);
+		background: var(--panel);
+		font-size: 0.75rem;
+		color: var(--muted);
+	}
+
+	.status .inner {
+		max-width: var(--max-width);
+		margin: 0 auto;
+		padding: 0.6rem 1.25rem;
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.dot {
+		color: var(--accent);
+		animation: pulse 2.4s ease-in-out infinite;
+	}
+
+	@keyframes pulse {
+		50% {
+			opacity: 0.35;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.mid {
+			display: none;
+		}
+
+		.links li {
+			grid-template-columns: 1fr;
+		}
+
+		.key {
+			padding-bottom: 0;
+		}
+
+		.links a {
+			padding-top: 0.2rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dot {
+			animation: none;
+		}
+	}
 </style>

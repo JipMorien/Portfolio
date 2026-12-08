@@ -1,6 +1,5 @@
 ---
-import '@fontsource-variable/space-grotesk';
-import Background from '../components/Background.astro';
+import '@fontsource-variable/jetbrains-mono';
 
 interface Props {
 	title?: string;
@@ -8,7 +7,7 @@ interface Props {
 }
 
 const {
-	title = 'Jip | Portfolio',
+	title = 'Jip Morien | Portfolio',
 	description = 'Student software developer: games, mods and homelab projects.',
 } = Astro.props;
 ---
@@ -19,6 +18,7 @@ const {
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="description" content={description} />
+	<meta name="theme-color" content="#0b0d0c" />
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 	<title>{title}</title>
 	<script is:inline>
@@ -31,7 +31,6 @@ const {
 	</script>
 </head>
 <body>
-<Background />
 <slot name="header" />
 <div class="page">
 	<slot />
@@ -40,23 +39,21 @@ const {
 </html>
 
 <style is:global>
-	h2::after {
-		content: '';
-		display: block;
-		width: 3rem;
-		height: 3px;
-		margin-top: 0.5rem;
-		border-radius: 3px;
-		background: linear-gradient(90deg, var(--accent), #b36bff);
-	}
 	:root {
-		--surface: rgba(24, 27, 34, 0.55);
-		--bg: #0f1115;
-		--text: #e6e8ee;
-		--muted: #9aa1b2;
-		--accent: #7c9cff;
-		--radius: 12px;
-		--max-width: 960px;
+		--bg: #0b0d0c;
+		--panel: #111412;
+		--line: #222824;
+		--line-strong: #333b36;
+		--text: #d7ddd9;
+		--muted: #8b968f;
+		--dim: #59635c;
+		--accent: #5af78e;
+		--accent-dim: rgba(90, 247, 142, 0.1);
+		--blue: #79c0ff;
+		--radius: 6px;
+		--max-width: 880px;
+		--mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
+		color-scheme: dark;
 	}
 
 	*,
@@ -71,21 +68,84 @@ const {
 
 	body {
 		margin: 0;
-		background: var(--bg);
+		min-height: 100vh;
+		background-color: var(--bg);
+		/* faint dot grid, like an empty terminal canvas */
+		background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+		background-size: 22px 22px;
 		color: var(--text);
-		font-family: 'Space Grotesk Variable', system-ui, sans-serif;
-		line-height: 1.6;
+		font-family: var(--mono);
+		font-size: 15px;
+		line-height: 1.7;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	::selection {
+		background: var(--accent);
+		color: var(--bg);
 	}
 
 	a {
 		color: var(--accent);
+		text-underline-offset: 3px;
 	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+		border-radius: 2px;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	/* Section heading styled as a shell prompt: "jip@homelab ~ $ command" */
+	.prompt {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.6ch;
+		margin: 0 0 1.75rem;
+		font-size: 1rem;
+		font-weight: 500;
+	}
+
+	.prompt .host {
+		color: var(--accent);
+	}
+
+	.prompt .path {
+		color: var(--blue);
+	}
+
+	.prompt .sign {
+		color: var(--dim);
+	}
+
+	.prompt .cmd {
+		color: var(--text);
+		font-weight: 700;
+	}
+
+	.section {
+		max-width: var(--max-width);
+		margin: 0 auto;
+		padding: 4.5rem 1.25rem;
+		scroll-margin-top: 3.5rem;
+	}
+
 	.js [data-reveal] {
 		opacity: 0;
-		transform: translateY(24px);
+		transform: translateY(12px);
 		transition:
-			opacity 0.6s ease,
-			transform 0.6s ease;
+			opacity 0.5s ease,
+			transform 0.5s ease;
 	}
 
 	.js [data-reveal].revealed {
@@ -107,23 +167,22 @@ const {
 	}
 
 	::view-transition-group(*) {
-		animation-duration: 0.5s;
+		animation-duration: 0.45s;
 		animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
 	::view-transition-old(root),
 	::view-transition-new(root) {
-		animation-duration: 0.35s;
+		animation-duration: 0.3s;
 	}
 
-	/* The clicked card grows into the project page (and shrinks back) */
+	/* The clicked project row grows into the project page (and shrinks back) */
 	::view-transition-group(.card) {
-		animation-duration: 0.55s;
+		animation-duration: 0.5s;
 	}
 
 	::view-transition-image-pair(.card) {
 		overflow: hidden;
-		border-radius: var(--radius);
 	}
 
 	::view-transition-old(.card),
@@ -153,7 +212,7 @@ const {
 		}
 	}
 
-	/* Coming back from a project: show everything at once so the card can shrink into place */
+	/* Coming back from a project: show everything at once so the row can shrink into place */
 	.from-project [data-reveal] {
 		opacity: 1 !important;
 		transform: none !important;
@@ -164,9 +223,7 @@ const {
 		@view-transition {
 			navigation: none;
 		}
-	}
 
-	@media (prefers-reduced-motion: reduce) {
 		.js [data-reveal] {
 			opacity: 1;
 			transform: none;
@@ -187,7 +244,7 @@ const {
 
 	document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
 
-	// Leaving for a project page: give only the clicked card the transition name
+	// Leaving for a project page: give only the clicked row the transition name
 	window.addEventListener('pageswap', (event: any) => {
 		const url = event.activation?.entry?.url;
 		if (!url) return;
@@ -213,36 +270,78 @@ const {
 	const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 	if (page && finePointer && !reduceMotion) {
-		const maxStretch = 120;
-		let pull = 0;
-		let releaseTimer: number | undefined;
+		// Tuning: a damped spring. Scrolling past the edge gives the page a push (velocity),
+		// and the spring eases it back. Critically damped = no wobble, smoothest return.
+		const maxStretch = 110; // px, the stretch can never reach this
+		const stiffness = 170; // higher = snaps back sooner
+		const damping = 2 * Math.sqrt(stiffness); // critical damping
+		const impulse = 14; // how hard each bit of scrolling pushes
 
-		const atTop = () => window.scrollY <= 0;
+		let x = 0; // current offset in px (positive = pulled down at the top)
+		let v = 0; // velocity in px/s
+		let last = 0;
+		let frame = 0;
+
+		const atTop = () => window.scrollY <= 1;
 		const atBottom = () =>
-			Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+			Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
 
-		// The further you pull, the harder it gets (like a real rubber band)
-		const resist = (x: number) => Math.sign(x) * maxStretch * (1 - Math.exp(-Math.abs(x) / maxStretch));
+		const step = (now: number) => {
+			// Fixed small steps keep the motion identical at 60, 120 or 144 Hz
+			let remaining = Math.min((now - last) / 1000, 0.05);
+			last = now;
+			while (remaining > 0) {
+				const dt = Math.min(remaining, 1 / 240);
+				remaining -= dt;
+				const prev = x;
+				v += (-stiffness * x - damping * v) * dt;
+				x += v * dt;
+				// Never swing past the resting point to the other side
+				if (prev !== 0 && Math.sign(x) !== Math.sign(prev)) {
+					x = 0;
+					v = 0;
+				}
+			}
 
-		const release = () => {
-			pull = 0;
-			page.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)';
-			page.style.transform = '';
+			if (Math.abs(x) < 0.3 && Math.abs(v) < 5) {
+				x = 0;
+				v = 0;
+				page.style.transform = '';
+				page.style.willChange = '';
+				frame = 0;
+				return;
+			}
+
+			page.style.transform = `translate3d(0, ${x.toFixed(2)}px, 0)`;
+			frame = requestAnimationFrame(step);
 		};
 
 		window.addEventListener(
 			'wheel',
 			(event) => {
-				const pullingDown = event.deltaY < 0 && atTop();
-				const pullingUp = event.deltaY > 0 && atBottom();
-				if (!pullingDown && !pullingUp) return;
+				// Firefox can report in lines or pages instead of pixels
+				const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+				if (dy === 0) return;
 
-				pull -= event.deltaY * 0.5;
-				page.style.transition = 'none';
-				page.style.transform = `translateY(${resist(pull)}px)`;
+				const push = -dy;
+				const outward = x === 0 || Math.sign(push) === Math.sign(x);
+				if (outward) {
+					if (!(push > 0 && atTop()) && !(push < 0 && atBottom())) return;
+					// The further it's stretched, the less each push does (like a real rubber band)
+					const room = Math.max(0, 1 - Math.abs(x) / maxStretch);
+					v += push * impulse * room * room;
+				} else {
+					// Scrolling back the other way helps the spring release
+					v += push * impulse;
+				}
+				// Keep a burst of events (or a slow frame) from flinging the page
+				v = Math.max(-2500, Math.min(2500, v));
 
-				window.clearTimeout(releaseTimer);
-				releaseTimer = window.setTimeout(release, 120);
+				if (!frame) {
+					last = performance.now();
+					page.style.willChange = 'transform';
+					frame = requestAnimationFrame(step);
+				}
 			},
 			{ passive: true },
 		);

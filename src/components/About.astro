@@ -1,94 +1,113 @@
 ---
 const paragraphs = [
-    "I'm an ICT student at Fontys who got into programming through games. What started with modding the games I played turned into building my own: from a Roblox game to procedurally generated dungeons in Godot.",
-    "Outside of school I run a homelab on an old gaming PC: Proxmox, Docker, a media server and a handful of self-hosted services. It's where I learn the stuff that doesn't fit in a classroom, like networking, Linux and keeping things running.",
-    "I like projects where I can see the result straight away, and I'm always looking for the next thing to build.",
+	"I'm an ICT student at Fontys who got into programming through games. What started with modding the games I played turned into building my own: from a Roblox game to procedurally generated dungeons in Godot.",
+	"Outside of school I run a homelab on an old gaming PC: Proxmox, Docker, a media server and a handful of self-hosted services. It's where I learn the stuff that doesn't fit in a classroom, like networking, Linux and keeping things running.",
+	"I like projects where I can see the result straight away, and I'm always looking for the next thing to build.",
 ];
 
 const skills = [
-    { category: 'Languages', items: ['Java', 'C#', 'Lua (Luau)', 'GDScript', 'TypeScript'] },
-    { category: 'Game dev', items: ['Godot', 'Roblox Studio', 'Unity', 'Fabric (Minecraft)'] },
-    { category: 'Web', items: ['Astro', 'Vue / Nuxt', 'HTML & CSS'] },
-    { category: 'Infrastructure', items: ['Docker', 'Proxmox', 'Linux', 'Tailscale', 'Caddy'] },
+	{ category: 'languages', items: ['Java', 'C#', 'Lua (Luau)', 'GDScript', 'TypeScript'] },
+	{ category: 'gamedev', items: ['Godot', 'Roblox Studio', 'Unity', 'Fabric (Minecraft)'] },
+	{ category: 'web', items: ['Astro', 'Vue / Nuxt', 'HTML & CSS'] },
+	{ category: 'infra', items: ['Docker', 'Proxmox', 'Linux', 'Tailscale', 'Caddy'] },
 ];
 ---
 
-<section id="about" class="about" data-reveal>
-    <h2>About me</h2>
+<section id="about" class="about section" data-reveal>
+	<h2 class="prompt">
+		<span class="host">jip@homelab</span><span class="path">~</span><span class="sign">$</span><span class="cmd">cat about.md</span>
+	</h2>
 
-    <div class="grid">
-        <div class="text">
-            {paragraphs.map((p) => <p>{p}</p>)}
-        </div>
+	<div class="grid">
+		<div class="text">
+			{paragraphs.map((p) => <p>{p}</p>)}
+		</div>
 
-        <div class="skills">
-            {skills.map((group) => (
-                    <div class="group">
-                        <h3>{group.category}</h3>
-                        <ul>
-                            {group.items.map((item) => <li>{item}</li>)}
-                        </ul>
-                    </div>
-            ))}
-        </div>
-    </div>
+		<div class="skills" aria-label="Skills">
+			<p class="tree-root">skills/</p>
+			<ul class="tree">
+				{skills.map((group, i) => (
+					<li>
+						<span class="branch" aria-hidden="true">{i === skills.length - 1 ? '└──' : '├──'}</span>
+						<span class="dir">{group.category}/</span>
+						<ul class="items">
+							{group.items.map((item) => <li>{item}</li>)}
+						</ul>
+					</li>
+				))}
+			</ul>
+		</div>
+	</div>
 </section>
 
 <style>
-    .about {
-        max-width: var(--max-width);
-        margin: 0 auto;
-        padding: 4rem 1.5rem;
-        scroll-margin-top: 4rem;
-    }
+	.grid {
+		display: grid;
+		grid-template-columns: 3fr 2fr;
+		gap: 3rem;
+	}
 
-    h2 {
-        font-size: 2rem;
-        margin: 0 0 2rem;
-    }
+	.text p {
+		margin: 0 0 1.1rem;
+		color: var(--muted);
+	}
 
-    .grid {
-        display: grid;
-        grid-template-columns: 3fr 2fr;
-        gap: 3rem;
-    }
+	.text p:first-child {
+		color: var(--text);
+	}
 
-    .text p {
-        margin: 0 0 1rem;
-        color: var(--muted);
-    }
+	.skills {
+		font-size: 0.85rem;
+		padding: 1rem 1.1rem;
+		border: 1px solid var(--line);
+		background: var(--panel);
+		border-radius: var(--radius);
+		align-self: start;
+	}
 
-    .group {
-        margin-bottom: 1.5rem;
-    }
+	.tree-root {
+		margin: 0 0 0.25rem;
+		color: var(--blue);
+		font-weight: 700;
+	}
 
-    h3 {
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--accent);
-        margin: 0 0 0.5rem;
-    }
+	.tree,
+	.items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
 
-    ul {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
+	.tree > li {
+		display: grid;
+		grid-template-columns: 4ch 1fr;
+		margin-bottom: 0.6rem;
+	}
 
-    li {
-        background: var(--surface);
-        padding: 0.25rem 0.75rem;
-        border-radius: 999px;
-        font-size: 0.9rem;
-    }
+	.tree > li:last-child {
+		margin-bottom: 0;
+	}
 
-    @media (max-width: 720px) {
-        .grid {
-            grid-template-columns: 1fr;
-        }
-    }
+	.branch {
+		color: var(--dim);
+	}
+
+	.dir {
+		color: var(--blue);
+	}
+
+	.items {
+		grid-column: 2;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.2ch;
+		color: var(--text);
+	}
+
+	@media (max-width: 720px) {
+		.grid {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+	}
 </style>

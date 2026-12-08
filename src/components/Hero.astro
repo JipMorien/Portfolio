@@ -3,239 +3,267 @@ import { Image } from 'astro:assets';
 import avatar from '../assets/avatar.jpg';
 
 const name = 'Jip Morien';
-const role = 'Student software engineering at Fontys ICT';
-const buildWords = ['Games', 'Minecraft mods', 'Servers', 'Websites', 'Full Stack Apps'];
+const role = 'Software engineering student @ Fontys ICT';
+const buildWords = ['games', 'Minecraft mods', 'servers', 'websites', 'full-stack apps'];
 
+const facts = [
+	['location', 'Netherlands'],
+	['focus', 'games · mods · homelab'],
+	['status', 'open to internships'],
+];
 ---
 
-<section class="hero" data-reveal>
-    <div class="hero-text">
-        <p class="greeting">Heya, I'm</p>
-        <h1 class="name">{name}</h1>
-        <p class="role">{role}</p>
-        <p class="typed-line">
-            <span class="sr-only">I build {buildWords.join(', ')}.</span>
-            <span aria-hidden="true">
-                I build <span class="typed" data-words={JSON.stringify(buildWords)}>{buildWords[0]}</span><span class="caret"></span>
-            </span>
-        </p>
+<section class="hero section" data-reveal>
+	<p class="prompt">
+		<span class="host">jip@homelab</span><span class="path">~</span><span class="sign">$</span><span class="cmd">whoami</span>
+	</p>
 
-        </div>
+	<div class="grid">
+		<div class="text">
+			<h1 class="name">{name}</h1>
+			<p class="role">{role}</p>
 
+			<p class="typed-line">
+				<span class="sr-only">I build {buildWords.join(', ')}.</span>
+				<span aria-hidden="true">
+					<span class="arrow">&gt;</span> I build <span class="typed" data-words={JSON.stringify(buildWords)}>{buildWords[0]}</span><span class="caret"></span>
+				</span>
+			</p>
 
-    <div class="avatar">
-        <Image src={avatar} alt="Photo of Jip" width={320} height={320} loading="eager" />
-    </div>
+			<dl class="facts">
+				{facts.map(([key, value]) => (
+					<div>
+						<dt>{key}</dt>
+						<dd class:list={{ ok: key === 'status' }}>{value}</dd>
+					</div>
+				))}
+			</dl>
+
+			<div class="actions">
+				<a href="#projects" class="btn primary">ls projects/</a>
+				<a href="#contact" class="btn">./contact.sh</a>
+			</div>
+		</div>
+
+		<figure class="avatar">
+			<Image src={avatar} alt="Photo of Jip" width={320} height={320} loading="eager" />
+			<figcaption>avatar.jpg</figcaption>
+		</figure>
+	</div>
 </section>
 
 <style>
-    .hero {
-        max-width: var(--max-width);
-        margin: 0 auto;
-        padding: 6rem 1.5rem 4rem;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 3rem;
-    }
+	.hero {
+		padding-top: 5rem;
+	}
 
-    .avatar {
-        width: clamp(160px, 22vw, 240px);
-        aspect-ratio: 1;
-        padding: 4px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #7c9cff, #b36bff, #2dd4bf);
-        box-shadow: 0 0 60px rgba(124, 156, 255, 0.35);
-        animation: float 6s ease-in-out infinite;
-    }
+	.grid {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: start;
+		gap: 3rem;
+	}
 
-    .avatar img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 50%;
-        border: 4px solid var(--bg);
-    }
+	.name {
+		font-size: clamp(2.4rem, 7vw, 4rem);
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		font-weight: 800;
+		margin: 0 0 0.5rem;
+	}
 
-    @keyframes float {
-        0%,
-        100% {
-            transform: translateY(0);
-        }
-        50% {
-            transform: translateY(-10px);
-        }
-    }
+	.role {
+		color: var(--muted);
+		margin: 0 0 1.75rem;
+	}
 
-    @media (max-width: 720px) {
-        .hero {
-            grid-template-columns: 1fr;
-            padding-top: 4rem;
-        }
+	.typed-line {
+		font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+		font-weight: 600;
+		margin: 0 0 2rem;
+		min-height: 1.7em;
+	}
 
-        .avatar {
-            order: -1;
-        }
-    }
+	.arrow {
+		color: var(--accent);
+	}
 
-    .greeting {
-        color: var(--accent);
-        margin: 0;
-        font-weight: 600;
-    }
+	.typed {
+		color: var(--accent);
+	}
 
-    .name {
-        font-size: clamp(2.5rem, 8vw, 4.5rem);
-        line-height: 1.1;
-        margin: 0.25rem 0;
-        background: linear-gradient(90deg, #7c9cff, #b36bff, #2dd4bf, #7c9cff);
-        background-size: 300% 100%;
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        animation: shimmer 8s linear infinite;
-    }
+	.caret {
+		display: inline-block;
+		width: 0.6em;
+		height: 1.15em;
+		margin-left: 2px;
+		vertical-align: -0.2em;
+		background: var(--accent);
+		animation: blink 1s steps(1) infinite;
+	}
 
-    @keyframes shimmer {
-        to {
-            background-position: 300% 0;
-        }
-    }
+	@keyframes blink {
+		50% {
+			opacity: 0;
+		}
+	}
 
-    @media (prefers-reduced-motion: reduce) {
-        .name,
-        .avatar,
-        .caret {
-            animation: none;
-        }
-    }
+	.facts {
+		margin: 0 0 2rem;
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--line);
+		border-left: 2px solid var(--accent);
+		background: var(--panel);
+		max-width: 26rem;
+		font-size: 0.85rem;
+	}
 
-    .role {
-        font-size: 1.25rem;
-        color: var(--muted);
-        margin: 0 0 1.5rem;
-    }
+	.facts div {
+		display: grid;
+		grid-template-columns: 11ch 1fr;
+	}
 
-    .typed-line {
-        font-size: clamp(1.25rem, 3vw, 1.6rem);
-        font-weight: 600;
-        margin: 0 0 1.5rem;
-        min-height: 1.6em;
-    }
+	.facts dt {
+		color: var(--dim);
+	}
 
-    .typed {
-        background: linear-gradient(90deg, #7c9cff, #b36bff);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
+	.facts dt::after {
+		content: ':';
+	}
 
-    .caret {
-        display: inline-block;
-        width: 3px;
-        height: 1.1em;
-        margin-left: 3px;
-        vertical-align: -0.15em;
-        background: var(--accent);
-        animation: blink 1s steps(1) infinite;
-    }
+	.facts dd {
+		margin: 0;
+	}
 
-    @keyframes blink {
-        50% {
-            opacity: 0;
-        }
-    }
+	.facts .ok::before {
+		content: '● ';
+		color: var(--accent);
+	}
 
-    .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-    }
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
 
-    .intro {
-        max-width: 40rem;
-        margin: 0 0 2rem;
-    }
+	.btn {
+		padding: 0.55rem 1rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		color: var(--text);
+		text-decoration: none;
+		font-size: 0.9rem;
+		font-weight: 600;
+		transition: border-color 0.15s, background 0.15s, color 0.15s;
+	}
 
-    .actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
+	.btn:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
 
-    .button {
-        padding: 0.75rem 1.5rem;
-        border-radius: var(--radius);
-        font-weight: 600;
-        text-decoration: none;
-        transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
-    }
+	.btn.primary {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--bg);
+	}
 
-    .button:hover {
-        transform: translateY(-2px);
-    }
+	.btn.primary:hover {
+		background: transparent;
+		color: var(--accent);
+	}
 
-    .primary {
-        background: linear-gradient(135deg, #7c9cff, #b36bff);
-        color: #fff;
-    }
+	.avatar {
+		margin: 0;
+		width: clamp(150px, 22vw, 220px);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--panel);
+		padding: 6px;
+	}
 
-    .primary:hover {
-        box-shadow: 0 8px 30px rgba(124, 156, 255, 0.4);
-    }
+	.avatar img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: 3px;
+		filter: grayscale(0.35) contrast(1.05);
+		transition: filter 0.3s;
+	}
 
-    .secondary {
-        border: 1px solid var(--muted);
-        color: var(--text);
-    }
+	.avatar:hover img {
+		filter: none;
+	}
 
-    .secondary:hover {
-        background: var(--surface);
-    }
+	.avatar figcaption {
+		font-size: 0.75rem;
+		color: var(--dim);
+		padding: 0.35rem 0.2rem 0;
+	}
+
+	@media (max-width: 720px) {
+		.hero {
+			padding-top: 3rem;
+		}
+
+		.grid {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+
+		.avatar {
+			order: -1;
+			width: 140px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.caret {
+			animation: none;
+		}
+	}
 </style>
 
 <script>
-    const typed = document.querySelector<HTMLElement>('.typed');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const typed = document.querySelector<HTMLElement>('.typed');
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (typed && !reduceMotion) {
-        const words: string[] = JSON.parse(typed.dataset.words ?? '[]');
-        const typeSpeed = 90;
-        const deleteSpeed = 45;
-        const holdTime = 1800;
+	if (typed && !reduceMotion) {
+		const words: string[] = JSON.parse(typed.dataset.words ?? '[]');
+		const typeSpeed = 80;
+		const deleteSpeed = 40;
+		const holdTime = 1800;
 
-        let wordIndex = 0;
-        let charIndex = words[0].length;
-        let deleting = true;
+		let wordIndex = 0;
+		let charIndex = words[0].length;
+		let deleting = true;
 
-        const tick = () => {
-            const word = words[wordIndex];
+		const tick = () => {
+			const word = words[wordIndex];
 
-            if (deleting) {
-                charIndex--;
-                typed.textContent = word.slice(0, charIndex);
-                if (charIndex === 0) {
-                    deleting = false;
-                    wordIndex = (wordIndex + 1) % words.length;
-                }
-                setTimeout(tick, deleteSpeed);
-            } else {
-                const next = words[wordIndex];
-                charIndex++;
-                typed.textContent = next.slice(0, charIndex);
-                if (charIndex === next.length) {
-                    deleting = true;
-                    setTimeout(tick, holdTime);
-                } else {
-                    setTimeout(tick, typeSpeed);
-                }
-            }
-        };
+			if (deleting) {
+				charIndex--;
+				typed.textContent = word.slice(0, charIndex);
+				if (charIndex === 0) {
+					deleting = false;
+					wordIndex = (wordIndex + 1) % words.length;
+				}
+				setTimeout(tick, deleteSpeed);
+			} else {
+				const next = words[wordIndex];
+				charIndex++;
+				typed.textContent = next.slice(0, charIndex);
+				if (charIndex === next.length) {
+					deleting = true;
+					setTimeout(tick, holdTime);
+				} else {
+					setTimeout(tick, typeSpeed);
+				}
+			}
+		};
 
-        setTimeout(tick, holdTime);
-    }
+		setTimeout(tick, holdTime);
+	}
 </script>
