@@ -1,5 +1,7 @@
 ---
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/bricolage-grotesque';
+import 'lenis/dist/lenis.css';
 
 interface Props {
 	title?: string;
@@ -22,11 +24,18 @@ const {
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 	<title>{title}</title>
 	<script is:inline>
-		document.documentElement.classList.add('js');
+		var root = document.documentElement;
+		root.classList.add('js');
 		var fromMatch = document.referrer && new URL(document.referrer).pathname.match(/^\/projects\/([^/]+)/);
 		if (fromMatch) {
-			document.documentElement.classList.add('from-project');
-			document.documentElement.dataset.fromProject = fromMatch[1];
+			root.classList.add('from-project');
+			root.dataset.fromProject = fromMatch[1];
+		}
+		// Entry animations: only with motion allowed, and not when coming back from a project
+		if (!fromMatch && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			root.classList.add('motion');
+			// Safety net: never leave content hidden if the animation script fails to load
+			setTimeout(function () { root.classList.add('motion-ready'); }, 3000);
 		}
 	</script>
 </head>
@@ -44,15 +53,17 @@ const {
 		--panel: #111412;
 		--line: #222824;
 		--line-strong: #333b36;
-		--text: #d7ddd9;
+		--text: #e4e9e6;
 		--muted: #8b968f;
 		--dim: #59635c;
 		--accent: #5af78e;
 		--accent-dim: rgba(90, 247, 142, 0.1);
 		--blue: #79c0ff;
-		--radius: 6px;
-		--max-width: 880px;
+		--radius: 14px;
+		--max-width: 1080px;
+		--sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 		--mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
+		--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 		color-scheme: dark;
 	}
 
@@ -62,21 +73,14 @@ const {
 		box-sizing: border-box;
 	}
 
-	html {
-		scroll-behavior: smooth;
-	}
-
 	body {
 		margin: 0;
 		min-height: 100vh;
-		background-color: var(--bg);
-		/* faint dot grid, like an empty terminal canvas */
-		background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-		background-size: 22px 22px;
+		background: var(--bg);
 		color: var(--text);
-		font-family: var(--mono);
-		font-size: 15px;
-		line-height: 1.7;
+		font-family: var(--sans);
+		font-size: 17px;
+		line-height: 1.6;
 		-webkit-font-smoothing: antialiased;
 	}
 
@@ -93,7 +97,7 @@ const {
 	:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 3px;
-		border-radius: 2px;
+		border-radius: 4px;
 	}
 
 	.sr-only {
@@ -105,60 +109,60 @@ const {
 		white-space: nowrap;
 	}
 
-	/* Section heading styled as a shell prompt: "jip@homelab ~ $ command" */
-	.prompt {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0 0.6ch;
-		margin: 0 0 1.75rem;
-		font-size: 1rem;
-		font-weight: 500;
-	}
-
-	.prompt .host {
-		color: var(--accent);
-	}
-
-	.prompt .path {
-		color: var(--blue);
-	}
-
-	.prompt .sign {
-		color: var(--dim);
-	}
-
-	.prompt .cmd {
-		color: var(--text);
-		font-weight: 700;
-	}
-
 	.section {
 		max-width: var(--max-width);
 		margin: 0 auto;
-		padding: 4.5rem 1.25rem;
-		scroll-margin-top: 3.5rem;
+		padding: 7rem 1.5rem;
+		scroll-margin-top: 4rem;
 	}
 
-	.js [data-reveal] {
+	/* Small monospace label above a section title: "01 — about" */
+	.eyebrow {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0 0 1.25rem;
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.04em;
+		color: var(--muted);
+		text-transform: lowercase;
+	}
+
+	.eyebrow .num {
+		color: var(--accent);
+	}
+
+	.eyebrow::after {
+		content: '';
+		flex: 0 0 3rem;
+		height: 1px;
+		background: var(--line-strong);
+	}
+
+	.section-title {
+		margin: 0 0 3rem;
+		font-size: clamp(2.4rem, 6vw, 4.25rem);
+		line-height: 1;
+		letter-spacing: -0.035em;
+		font-weight: 700;
+		max-width: 18ch;
+	}
+
+	.section-title em {
+		font-style: normal;
+		color: var(--accent);
+	}
+
+	/* Masked lines/chars for GSAP SplitText: let descenders show */
+	.split-mask {
+		padding-bottom: 0.08em;
+		margin-bottom: -0.08em;
+	}
+
+	/* Content waiting for its entry animation (see the head script and motion.ts) */
+	.motion:not(.motion-ready) [data-anim] {
 		opacity: 0;
-		transform: translateY(12px);
-		transition:
-			opacity 0.5s ease,
-			transform 0.5s ease;
-	}
-
-	.js [data-reveal].revealed {
-		opacity: 1;
-		transform: none;
-		transition-delay: var(--delay, 0ms);
-	}
-
-	/* Desktop: replace the browser's own edge behaviour with our rubber band */
-	@media (hover: hover) and (pointer: fine) {
-		html {
-			overscroll-behavior-y: none;
-		}
 	}
 
 	/* Smooth transitions between pages (View Transitions API) */
@@ -212,37 +216,17 @@ const {
 		}
 	}
 
-	/* Coming back from a project: show everything at once so the row can shrink into place */
-	.from-project [data-reveal] {
-		opacity: 1 !important;
-		transform: none !important;
-		transition: none !important;
-	}
-
 	@media (prefers-reduced-motion: reduce) {
 		@view-transition {
 			navigation: none;
 		}
-
-		.js [data-reveal] {
-			opacity: 1;
-			transform: none;
-			transition: none;
-		}
 	}
 </style>
-<script>
-	// Fade elements in when they enter the screen, and out again when they leave
-	const observer = new IntersectionObserver(
-		(entries) => {
-			entries.forEach((entry) => {
-				entry.target.classList.toggle('revealed', entry.isIntersecting);
-			});
-		},
-		{ threshold: 0.15, rootMargin: '0px 0px -10% 0px' },
-	);
 
-	document.querySelectorAll('[data-reveal]').forEach((el) => observer.observe(el));
+<script>
+	import { initMotion } from '../scripts/motion';
+
+	initMotion();
 
 	// Leaving for a project page: give only the clicked row the transition name
 	window.addEventListener('pageswap', (event: any) => {
@@ -262,88 +246,5 @@ const {
 			document.documentElement.classList.remove('from-project');
 			delete document.documentElement.dataset.fromProject;
 		}, 800);
-	}
-
-	// Rubber band: stretch the page past the top/bottom edge, then spring back
-	const page = document.querySelector<HTMLElement>('.page');
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-	if (page && finePointer && !reduceMotion) {
-		// Tuning: a damped spring. Scrolling past the edge gives the page a push (velocity),
-		// and the spring eases it back. Critically damped = no wobble, smoothest return.
-		const maxStretch = 110; // px, the stretch can never reach this
-		const stiffness = 170; // higher = snaps back sooner
-		const damping = 2 * Math.sqrt(stiffness); // critical damping
-		const impulse = 14; // how hard each bit of scrolling pushes
-
-		let x = 0; // current offset in px (positive = pulled down at the top)
-		let v = 0; // velocity in px/s
-		let last = 0;
-		let frame = 0;
-
-		const atTop = () => window.scrollY <= 1;
-		const atBottom = () =>
-			Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1;
-
-		const step = (now: number) => {
-			// Fixed small steps keep the motion identical at 60, 120 or 144 Hz
-			let remaining = Math.min((now - last) / 1000, 0.05);
-			last = now;
-			while (remaining > 0) {
-				const dt = Math.min(remaining, 1 / 240);
-				remaining -= dt;
-				const prev = x;
-				v += (-stiffness * x - damping * v) * dt;
-				x += v * dt;
-				// Never swing past the resting point to the other side
-				if (prev !== 0 && Math.sign(x) !== Math.sign(prev)) {
-					x = 0;
-					v = 0;
-				}
-			}
-
-			if (Math.abs(x) < 0.3 && Math.abs(v) < 5) {
-				x = 0;
-				v = 0;
-				page.style.transform = '';
-				page.style.willChange = '';
-				frame = 0;
-				return;
-			}
-
-			page.style.transform = `translate3d(0, ${x.toFixed(2)}px, 0)`;
-			frame = requestAnimationFrame(step);
-		};
-
-		window.addEventListener(
-			'wheel',
-			(event) => {
-				// Firefox can report in lines or pages instead of pixels
-				const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
-				if (dy === 0) return;
-
-				const push = -dy;
-				const outward = x === 0 || Math.sign(push) === Math.sign(x);
-				if (outward) {
-					if (!(push > 0 && atTop()) && !(push < 0 && atBottom())) return;
-					// The further it's stretched, the less each push does (like a real rubber band)
-					const room = Math.max(0, 1 - Math.abs(x) / maxStretch);
-					v += push * impulse * room * room;
-				} else {
-					// Scrolling back the other way helps the spring release
-					v += push * impulse;
-				}
-				// Keep a burst of events (or a slow frame) from flinging the page
-				v = Math.max(-2500, Math.min(2500, v));
-
-				if (!frame) {
-					last = performance.now();
-					page.style.willChange = 'transform';
-					frame = requestAnimationFrame(step);
-				}
-			},
-			{ passive: true },
-		);
 	}
 </script>

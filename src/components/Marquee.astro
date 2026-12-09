@@ -1,0 +1,88 @@
+---
+const items = ['Games', 'Minecraft mods', 'Homelab', 'Full-stack apps', 'Godot', 'Roblox', 'Self-hosting', 'C# / .NET'];
+---
+
+<div class="marquee" aria-hidden="true">
+	<div class="track" data-marquee>
+		{[0, 1].map(() => (
+			<div class="set">
+				{items.map((item) => (
+					<span class="item">
+						{item}
+						<span class="star">✦</span>
+					</span>
+				))}
+			</div>
+		))}
+	</div>
+</div>
+
+<style>
+	.marquee {
+		overflow: hidden;
+		border-block: 1px solid var(--line);
+		padding: 1.4rem 0;
+		background: var(--panel);
+	}
+
+	.track {
+		display: flex;
+		width: max-content;
+	}
+
+	.set {
+		display: flex;
+		flex-shrink: 0;
+	}
+
+	.item {
+		display: inline-flex;
+		align-items: center;
+		gap: 2.25rem;
+		padding-right: 2.25rem;
+		font-size: clamp(1.6rem, 4vw, 2.6rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		white-space: nowrap;
+		color: var(--text);
+	}
+
+	.item:nth-child(even) {
+		color: transparent;
+		-webkit-text-stroke: 1px var(--muted);
+	}
+
+	.star {
+		color: var(--accent);
+		font-size: 0.55em;
+		-webkit-text-stroke: 0;
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	// Endless scroll to the left that speeds up (and flips direction) with your scrolling
+	const track = document.querySelector<HTMLElement>('[data-marquee]');
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (track && !reduce) {
+		const loop = gsap.to(track, { xPercent: -50, duration: 30, ease: 'none', repeat: -1 });
+		let direction = 1;
+
+		ScrollTrigger.create({
+			trigger: track,
+			start: 'top bottom',
+			end: 'bottom top',
+			onUpdate: (self) => {
+				direction = self.direction;
+				const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 400, 5);
+				gsap.to(loop, { timeScale: boost * direction, duration: 0.25, overwrite: true });
+				gsap.to(loop, { timeScale: direction, duration: 1.2, delay: 0.25, ease: 'power2.out' });
+			},
+		});
+	}
+</script>

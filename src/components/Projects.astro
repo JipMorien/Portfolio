@@ -19,27 +19,21 @@ const returnRules = projects
 
 <style is:inline set:html={returnRules}></style>
 
-<section id="projects" class="projects section">
-	<h2 class="prompt" data-reveal>
-		<span class="host">jip@homelab</span><span class="path">~</span><span class="sign">$</span><span class="cmd">ls -l projects/</span>
-	</h2>
+<section id="work" class="work section">
+	<p class="eyebrow" data-anim><span class="num">02</span>selected work</p>
+	<h2 class="section-title" data-split>Things I've <em>built.</em></h2>
 
-	<div class="listing" data-reveal>
-		<p class="total">total {projects.length}</p>
-		{projects.map((project, i) => <ProjectCard project={project} index={i} />)}
+	<div class="list" data-anim-group>
+		{projects.map((project, i) => (
+			<div data-anim>
+				<ProjectCard project={project} index={i} />
+			</div>
+		))}
 	</div>
 </section>
 
 <style>
-	.listing {
+	.list {
 		border-top: 1px solid var(--line);
-	}
-
-	.total {
-		margin: 0;
-		padding: 0.5rem 1rem;
-		font-size: 0.8rem;
-		color: var(--dim);
-		border-bottom: 1px solid var(--line);
 	}
 </style>

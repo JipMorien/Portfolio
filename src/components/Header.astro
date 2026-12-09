@@ -1,16 +1,16 @@
 ---
 const links = [
-	{ href: '#about', label: 'about' },
-	{ href: '#projects', label: 'projects' },
-	{ href: '#contact', label: 'contact' },
+	{ href: '#about', label: 'About' },
+	{ href: '#work', label: 'Work' },
+	{ href: '#contact', label: 'Contact' },
 ];
 ---
 
 <header class="bar" id="site-nav">
 	<div class="inner">
-		<a href="#" class="title">
-			<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-			<span><span class="host">jip@homelab</span><span class="path">:~</span></span>
+		<a href="#" class="brand">
+			<span class="name">Jip Morien</span>
+			<span class="status"><span class="dot" aria-hidden="true"></span>online</span>
 		</a>
 		<nav aria-label="Main">
 			<ul class="links">
@@ -19,100 +19,164 @@ const links = [
 				))}
 			</ul>
 		</nav>
+		<a href="#contact" class="cta">Get in touch</a>
 	</div>
 </header>
 
 <style>
 	.bar {
-		position: sticky;
+		position: fixed;
 		top: 0;
-		z-index: 10;
-		background: rgba(11, 13, 12, 0.85);
-		backdrop-filter: blur(8px);
-		border-bottom: 1px solid var(--line);
+		left: 0;
+		right: 0;
+		z-index: 20;
+		transition:
+			transform 0.5s var(--ease-out),
+			background 0.3s,
+			border-color 0.3s;
+		border-bottom: 1px solid transparent;
+	}
+
+	.bar.scrolled {
+		background: rgba(11, 13, 12, 0.72);
+		backdrop-filter: blur(14px);
+		border-bottom-color: var(--line);
+	}
+
+	.bar.hidden {
+		transform: translateY(-100%);
 	}
 
 	.inner {
 		max-width: var(--max-width);
 		margin: 0 auto;
-		padding: 0.65rem 1.25rem;
+		padding: 1rem 1.5rem;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		font-size: 0.85rem;
+		gap: 2rem;
 	}
 
-	.title {
+	.brand {
 		display: flex;
-		align-items: center;
-		gap: 0.9rem;
+		align-items: baseline;
+		gap: 0.75rem;
 		text-decoration: none;
 		color: var(--text);
 	}
 
-	.dots {
-		display: flex;
-		gap: 6px;
+	.name {
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		font-size: 1.05rem;
 	}
 
-	.dots i {
-		width: 10px;
-		height: 10px;
+	.status {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		color: var(--muted);
+	}
+
+	.dot {
+		width: 6px;
+		height: 6px;
 		border-radius: 50%;
-		background: var(--line-strong);
+		background: var(--accent);
+		box-shadow: 0 0 10px var(--accent);
 	}
 
-	.title:hover .dots i:nth-child(1) { background: #ff5f57; }
-	.title:hover .dots i:nth-child(2) { background: #febc2e; }
-	.title:hover .dots i:nth-child(3) { background: #28c840; }
-
-	.host {
-		color: var(--accent);
-	}
-
-	.path {
-		color: var(--blue);
+	nav {
+		margin-left: auto;
 	}
 
 	.links {
 		display: flex;
-		gap: 0.25rem;
+		gap: 1.75rem;
 		list-style: none;
 		margin: 0;
 		padding: 0;
 	}
 
 	.links a {
-		display: block;
-		padding: 0.15rem 0.55rem;
+		position: relative;
 		color: var(--muted);
 		text-decoration: none;
-		border-radius: 3px;
-		transition: color 0.15s, background 0.15s;
+		font-size: 0.95rem;
+		transition: color 0.2s;
 	}
 
-	.links a::before {
-		content: './';
-		color: var(--dim);
+	.links a::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -3px;
+		height: 1px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: right;
+		transition: transform 0.4s var(--ease-out);
 	}
 
 	.links a:hover {
+		color: var(--text);
+	}
+
+	.links a:hover::after {
+		transform: scaleX(1);
+		transform-origin: left;
+	}
+
+	.cta {
+		padding: 0.5rem 1.1rem;
+		border-radius: 999px;
+		background: var(--text);
 		color: var(--bg);
+		font-weight: 600;
+		font-size: 0.9rem;
+		text-decoration: none;
+		transition: background 0.2s;
+	}
+
+	.cta:hover {
 		background: var(--accent);
 	}
 
-	.links a:hover::before {
-		color: inherit;
-	}
-
-	@media (max-width: 520px) {
-		.dots {
+	@media (max-width: 640px) {
+		.status,
+		.cta {
 			display: none;
 		}
 
-		.links a::before {
-			content: '';
+		.links {
+			gap: 1.1rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bar {
+			transition: none;
 		}
 	}
 </style>
+
+<script>
+	// Solid background once you scroll; slide away while scrolling down, back when scrolling up
+	const bar = document.getElementById('site-nav');
+	if (bar) {
+		let lastY = window.scrollY;
+		const update = () => {
+			const y = window.scrollY;
+			bar.classList.toggle('scrolled', y > 20);
+			// Smooth scrolling ends in tiny steps, so only react to clear movement
+			if (y <= 400 || y < lastY - 4) bar.classList.remove('hidden');
+			else if (y > lastY + 4) bar.classList.add('hidden');
+			if (Math.abs(y - lastY) > 4 || y <= 400) lastY = y;
+		};
+		window.addEventListener('scroll', update, { passive: true });
+		bar.addEventListener('focusin', () => bar.classList.remove('hidden'));
+		update();
+	}
+</script>

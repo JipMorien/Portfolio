@@ -22,164 +22,99 @@ const { title, summary, tags, year, link, repos } = project.data;
 
 <Layout title={`${title} | Jip Morien`} description={summary}>
 	<main
-		class="window"
+		class="project"
 		style={`view-transition-name: card-${project.id}; view-transition-class: card;`}
 	>
-		<div class="titlebar">
-			<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-			<span class="file">~/projects/{project.id}/README.md</span>
-		</div>
+		<a href="/#work" class="back"><span aria-hidden="true">←</span> All work</a>
 
-		<div class="content-wrap">
-			<a href="/#projects" class="back"><span class="dim">$</span> cd ..</a>
+		<header class="intro">
+			<p class="eyebrow" data-anim><span class="num">{year}</span>project</p>
+			<h1 data-split>{title}</h1>
+			<p class="summary" data-anim>{summary}</p>
 
-			<header class="intro">
-				<p class="meta"><span class="accent">{year}</span> · {project.id}</p>
-				<h1>{title}</h1>
-				<p class="summary">{summary}</p>
+			<ul class="tags" data-anim>
+				{tags.map((tag) => <li>{tag}</li>)}
+			</ul>
 
-				<ul class="tags">
-					{tags.map((tag) => <li>#{tag.toLowerCase().replace(/\s+/g, '-')}</li>)}
-				</ul>
+			{(link || repos.length > 0) && (
+				<div class="links" data-anim>
+					{link && (
+						<a href={link} target="_blank" rel="noopener noreferrer" class="btn primary">
+							Live demo <span aria-hidden="true">↗</span>
+						</a>
+					)}
+					{repos.map((repo) => (
+						<a href={repo.url} target="_blank" rel="noopener noreferrer" class="btn">
+							{repo.label} repo <span aria-hidden="true">↗</span>
+						</a>
+					))}
+				</div>
+			)}
+		</header>
 
-				{(link || repos.length > 0) && (
-					<div class="links">
-						{link && (
-							<a href={link} target="_blank" rel="noopener noreferrer" class="btn primary">
-								live demo ↗
-							</a>
-						)}
-						{repos.map((repo) => (
-							<a href={repo.url} target="_blank" rel="noopener noreferrer" class="btn">
-								{repo.label.toLowerCase()} repo ↗
-							</a>
-						))}
-					</div>
-				)}
-			</header>
-
-			<article class="content">
-				<Content />
-			</article>
-		</div>
+		<article class="content" data-anim>
+			<Content />
+		</article>
 	</main>
 </Layout>
 
 <style>
-	.window {
-		max-width: 860px;
-		min-height: calc(100vh - 4rem);
-		margin: 2rem auto;
-		background: var(--panel);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
-		overflow: hidden;
-		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-	}
-
-	.titlebar {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-		padding: 0.6rem 1rem;
-		border-bottom: 1px solid var(--line);
+	.project {
+		max-width: 820px;
+		min-height: 100vh;
+		margin: 0 auto;
+		padding: 3rem 1.5rem 6rem;
 		background: var(--bg);
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-
-	.dots {
-		display: flex;
-		gap: 6px;
-	}
-
-	.dots i {
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-		background: var(--line-strong);
-	}
-
-	.dots i:nth-child(1) { background: #ff5f57; }
-	.dots i:nth-child(2) { background: #febc2e; }
-	.dots i:nth-child(3) { background: #28c840; }
-
-	.file {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.content-wrap {
-		padding: 2.5rem clamp(1.25rem, 5vw, 3.5rem) 4rem;
-	}
-
-	@media (max-width: 720px) {
-		.window {
-			margin: 0;
-			min-height: 100vh;
-			border-radius: 0;
-			border: none;
-		}
 	}
 
 	.back {
-		display: inline-block;
-		color: var(--text);
+		display: inline-flex;
+		gap: 0.5rem;
+		margin-bottom: 5rem;
+		color: var(--muted);
 		text-decoration: none;
-		margin-bottom: 2.5rem;
-		font-size: 0.9rem;
-		padding: 0.2rem 0.5rem;
-		margin-left: -0.5rem;
-		border-radius: 3px;
-		transition: background 0.15s, color 0.15s;
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		transition: color 0.2s, gap 0.3s var(--ease-out);
 	}
 
 	.back:hover {
-		background: var(--accent);
-		color: var(--bg);
-	}
-
-	.back:hover .dim {
-		color: inherit;
-	}
-
-	.dim {
-		color: var(--dim);
-	}
-
-	.accent {
-		color: var(--accent);
-	}
-
-	.meta {
-		margin: 0;
-		font-size: 0.85rem;
-		color: var(--muted);
+		color: var(--text);
+		gap: 0.8rem;
 	}
 
 	h1 {
-		font-size: clamp(2rem, 6vw, 3rem);
-		line-height: 1.1;
-		letter-spacing: -0.03em;
-		margin: 0.35rem 0 1rem;
+		font-size: clamp(3rem, 10vw, 6rem);
+		line-height: 0.95;
+		letter-spacing: -0.05em;
+		font-weight: 800;
+		margin: 0 0 1.5rem;
 	}
 
 	.summary {
-		font-size: 1.05rem;
+		font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+		line-height: 1.4;
+		letter-spacing: -0.015em;
 		color: var(--muted);
-		margin: 0 0 1.25rem;
+		margin: 0 0 1.75rem;
 	}
 
 	.tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 1.2ch;
+		gap: 0.4rem;
 		list-style: none;
-		margin: 0 0 1.75rem;
+		margin: 0 0 2rem;
 		padding: 0;
-		font-size: 0.8rem;
-		color: var(--dim);
+	}
+
+	.tags li {
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		color: var(--muted);
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		padding: 0.15rem 0.6rem;
 	}
 
 	.links {
@@ -189,19 +124,18 @@ const { title, summary, tags, year, link, repos } = project.data;
 	}
 
 	.btn {
-		padding: 0.5rem 1rem;
+		padding: 0.7rem 1.25rem;
+		border-radius: 999px;
 		border: 1px solid var(--line-strong);
-		border-radius: var(--radius);
 		color: var(--text);
-		text-decoration: none;
-		font-size: 0.85rem;
 		font-weight: 600;
-		transition: border-color 0.15s, color 0.15s, background 0.15s;
+		font-size: 0.95rem;
+		text-decoration: none;
+		transition: border-color 0.25s, background 0.25s, color 0.25s;
 	}
 
 	.btn:hover {
-		border-color: var(--accent);
-		color: var(--accent);
+		border-color: var(--text);
 	}
 
 	.btn.primary {
@@ -210,50 +144,41 @@ const { title, summary, tags, year, link, repos } = project.data;
 		color: var(--bg);
 	}
 
-	.btn.primary:hover {
-		background: transparent;
-		color: var(--accent);
-	}
-
 	.intro {
-		padding-bottom: 2rem;
-		margin-bottom: 2rem;
-		border-bottom: 1px dashed var(--line-strong);
+		padding-bottom: 3rem;
+		margin-bottom: 3rem;
+		border-bottom: 1px solid var(--line);
 	}
 
 	/* Styles for the Markdown text from the project file */
 	.content {
-		font-size: 0.95rem;
+		font-size: 1.1rem;
 	}
 
 	.content :global(p) {
 		color: var(--muted);
-		margin: 0 0 1.2rem;
+		margin: 0 0 1.4rem;
 	}
 
 	.content :global(h2) {
-		font-size: 1.2rem;
-		margin: 2.5rem 0 1rem;
-	}
-
-	.content :global(h2)::before {
-		content: '## ';
-		color: var(--accent);
+		font-size: 1.8rem;
+		letter-spacing: -0.03em;
+		margin: 3rem 0 1rem;
 	}
 
 	.content :global(img),
 	.content :global(video) {
 		max-width: 100%;
-		border: 1px solid var(--line);
 		border-radius: var(--radius);
-		margin: 1rem 0;
+		margin: 1.5rem 0;
 	}
 
 	.content :global(code) {
-		background: var(--bg);
+		font-family: var(--mono);
+		background: var(--panel);
 		border: 1px solid var(--line);
 		padding: 0.05rem 0.35rem;
-		border-radius: 3px;
-		font-size: 0.9em;
+		border-radius: 4px;
+		font-size: 0.85em;
 	}
 </style>
