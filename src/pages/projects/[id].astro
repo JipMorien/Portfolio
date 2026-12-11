@@ -40,7 +40,7 @@ const { title, summary, tags, year, link, repos } = project.data;
 				<div class="links" data-anim>
 					{link && (
 						<a href={link} target="_blank" rel="noopener noreferrer" class="btn primary">
-							Live demo <span aria-hidden="true">↗</span>
+							Live site <span aria-hidden="true">↗</span>
 						</a>
 					)}
 					{repos.map((repo) => (
@@ -164,6 +164,20 @@ const { title, summary, tags, year, link, repos } = project.data;
 		font-size: 1.8rem;
 		letter-spacing: -0.03em;
 		margin: 3rem 0 1rem;
+	}
+
+	.content :global(ul) {
+		color: var(--muted);
+		margin: 0 0 1.4rem;
+		padding-left: 1.2rem;
+	}
+
+	.content :global(li) {
+		margin-bottom: 0.5rem;
+	}
+
+	.content :global(li::marker) {
+		color: var(--accent);
 	}
 
 	.content :global(img),

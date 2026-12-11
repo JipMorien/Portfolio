@@ -1,46 +1,26 @@
-# Astro Starter Kit: Basics
+# Portfolio
+
+My personal portfolio site, live at [jipmorien.com](https://jipmorien.com). Built with Astro, GSAP and Lenis; project pages come from the Markdown files in `src/content/projects/`.
+
+## Development
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static site in ./dist
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Deployment
 
-## 🚀 Project Structure
+The site is a static build served by Caddy in a Docker container (see `Dockerfile`). It runs on my homelab and is reachable through a Cloudflare Tunnel, so no ports are open to the internet.
 
-Inside of your Astro project, you'll see the following folders and files:
+To deploy a new version on the server:
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```sh
+git pull
+docker build -t portfolio .
+docker rm -f portfolio
+docker run -d --name portfolio --restart unless-stopped -p 127.0.0.1:<port>:80 portfolio
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The tunnel's ingress rule for the domain points to `http://localhost:<port>`.
