@@ -180,6 +180,25 @@ const { title, summary, tags, year, link, repos } = project.data;
 		color: var(--accent);
 	}
 
+	.content :global(figure) {
+		margin: 0 0 2.5rem;
+	}
+
+	.content :global(figure video) {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		margin: 0 0 0.6rem;
+		border: 1px solid var(--line);
+		background: var(--panel);
+	}
+
+	.content :global(figcaption) {
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+
 	.content :global(img),
 	.content :global(video) {
 		max-width: 100%;
