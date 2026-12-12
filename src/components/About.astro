@@ -7,6 +7,12 @@ const paragraphs = [
 	"I like projects where I can see the result straight away, and I'm always looking for the next thing to build.",
 ];
 
+// Born May 2004: the age stays right on every rebuild.
+const now = new Date();
+const age = now.getFullYear() - 2004 - (now.getMonth() < 4 ? 1 : 0);
+
+const personal = `I'm ${age} and live in Poppel, Belgium. When I'm not studying, I'm usually messing around with tech or gaming, but you'll also find me on the basketball court or reading. I'm a big Harry Potter fan. There's always music on, mostly electro house and rap, and whenever I can, I'm visiting my German girlfriend. Outgoing, happy and friendly is how I'd describe myself.`;
+
 const skills = [
 	{ category: 'Languages', items: ['Java', 'C#', 'Lua (Luau)', 'GDScript', 'TypeScript'] },
 	{ category: 'Game dev', items: ['Godot', 'Roblox Studio', 'Unity', 'Fabric (Minecraft)'] },
@@ -20,6 +26,11 @@ const skills = [
 	<h2 class="section-title" data-split>Games got me into code. <em>Servers kept me there.</em></h2>
 
 	<p class="lead" data-scrub-words>{lead}</p>
+
+	<aside class="personal" data-anim>
+		<p class="personal-label"><span class="wave" aria-hidden="true">●</span>off the clock</p>
+		<p class="personal-text">{personal}</p>
+	</aside>
 
 	<div class="more" data-anim-group>
 		{paragraphs.map((p) => <p data-anim>{p}</p>)}
@@ -45,6 +56,38 @@ const skills = [
 		letter-spacing: -0.025em;
 		font-weight: 500;
 		max-width: 32ch;
+	}
+
+	.personal {
+		max-width: 44rem;
+		margin: 0 0 4rem;
+		padding: 1.5rem 1.75rem;
+		border: 1px solid var(--line-strong);
+		border-left: 3px solid var(--accent);
+		border-radius: var(--radius);
+		background: var(--panel);
+	}
+
+	.personal-label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 0 0.6rem;
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.04em;
+		color: var(--accent);
+	}
+
+	.wave {
+		font-size: 0.55rem;
+		text-shadow: 0 0 8px var(--accent);
+	}
+
+	.personal-text {
+		margin: 0;
+		color: var(--text);
+		line-height: 1.65;
 	}
 
 	.more {
