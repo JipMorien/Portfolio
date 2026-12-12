@@ -1,6 +1,4 @@
 ---
-import { Image } from 'astro:assets';
-import avatar from '../assets/avatar.jpg';
 import DotGrid from './react/DotGrid';
 
 const words = ['games', 'Minecraft mods', 'web apps', 'homelab services'];
@@ -40,10 +38,6 @@ const words = ['games', 'Minecraft mods', 'web apps', 'homelab services'];
 				<span class="sr-only">{words.join(', ')}</span>
 				<br />and the servers they run on.
 			</p>
-
-			<figure class="portrait" data-anim>
-				<Image src={avatar} alt="Photo of Jip" width={360} height={360} loading="eager" />
-			</figure>
 		</div>
 
 		<div class="actions" data-anim>
@@ -89,8 +83,7 @@ const words = ['games', 'Minecraft mods', 'web apps', 'homelab services'];
 		pointer-events: none;
 	}
 
-	.content a,
-	.content figure {
+	.content a {
 		pointer-events: auto;
 	}
 
@@ -163,29 +156,6 @@ const words = ['games', 'Minecraft mods', 'web apps', 'homelab services'];
 		height: 1.3em;
 		line-height: 1.3em;
 		white-space: nowrap;
-	}
-
-	.portrait {
-		margin: 0;
-		flex-shrink: 0;
-		width: clamp(110px, 14vw, 170px);
-		aspect-ratio: 1;
-		border-radius: 20px;
-		overflow: hidden;
-		border: 1px solid var(--line-strong);
-		transform: rotate(3deg);
-		transition: transform 0.6s var(--ease-out);
-	}
-
-	.portrait:hover {
-		transform: rotate(0deg) scale(1.04);
-	}
-
-	.portrait img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
 	}
 
 	.actions {
@@ -268,11 +238,6 @@ const words = ['games', 'Minecraft mods', 'web apps', 'homelab services'];
 	}
 
 	@media (max-width: 640px) {
-		.bottom {
-			flex-direction: column-reverse;
-			align-items: flex-start;
-		}
-
 		.scroll-hint {
 			display: none;
 		}
