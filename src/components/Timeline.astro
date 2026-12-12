@@ -1,0 +1,291 @@
+---
+type Entry = {
+	date: string;
+	kind: 'life' | 'school' | 'work' | 'travel' | 'study' | 'next';
+	title: string;
+	place?: string;
+	detail?: string;
+	list?: string[];
+	current?: boolean;
+};
+
+// Oldest first: the line fills downward as you scroll.
+const entries: Entry[] = [
+	{ date: 'May 2004', kind: 'life', title: 'Born' },
+	{ date: '2008 – 2016', kind: 'school', title: 'Elementary school' },
+	{
+		date: '2016 – 2021',
+		kind: 'school',
+		title: 'Secondary school',
+		place: 'HAVO',
+		detail: 'Graduated in 2021 with the Economics & Society (E&M) profile.',
+	},
+	{ date: 'May 2020 – Oct 2022', kind: 'work', title: 'Retail employee', place: 'Carrefour' },
+	{ date: 'Oct 2022 – Apr 2023', kind: 'travel', title: 'Travelling through Australia' },
+	{
+		date: 'May 2023 – now',
+		kind: 'work',
+		title: 'Bartender & server',
+		place: 'De Roovertsche Leij',
+		current: true,
+	},
+	{
+		date: '2024 – now',
+		kind: 'study',
+		title: 'ICT',
+		place: 'Fontys University of Applied Sciences',
+		list: [
+			'S1 · Software',
+			'S2 · Software Design & Engineering',
+			'S3 · Full Stack Development',
+			'S4 · Open Learning',
+		],
+		current: true,
+	},
+	{ date: 'Next', kind: 'next', title: 'Looking for an internship' },
+];
+---
+
+<section id="timeline" class="timeline section">
+	<p class="eyebrow" data-anim><span class="num">02</span>timeline</p>
+	<h2 class="section-title" data-split>How I got <em>here.</em></h2>
+
+	<div class="track" data-timeline>
+		<span class="rail" aria-hidden="true"><span class="fill" data-timeline-fill></span></span>
+		<ol class="entries">
+		{entries.map((e) => (
+			<li class:list={['entry', e.kind, { current: e.current }]} data-timeline-entry>
+				<span class="node" aria-hidden="true"></span>
+				<p class="date">{e.date}</p>
+				<div class="body" data-anim>
+					<p class="kind">{e.kind}</p>
+					<h3>
+						{e.title}
+						{e.place && <span class="place"> · {e.place}</span>}
+					</h3>
+					{e.detail && <p class="detail">{e.detail}</p>}
+					{e.list && (
+						<ul>
+							{e.list.map((item) => <li>{item}</li>)}
+						</ul>
+					)}
+				</div>
+			</li>
+		))}
+		</ol>
+	</div>
+</section>
+
+<style>
+	.entries {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.track {
+		--date-col: 11rem;
+		--rail-x: calc(var(--date-col) + 1.5rem);
+		position: relative;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.rail {
+		position: absolute;
+		top: 0.5rem;
+		bottom: 0.5rem;
+		left: var(--rail-x);
+		width: 2px;
+		background: var(--line);
+		border-radius: 2px;
+		overflow: hidden;
+	}
+
+	.fill {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(var(--accent), #3fd877);
+		box-shadow: 0 0 12px var(--accent);
+		transform-origin: top;
+	}
+
+	/* With motion on, the line starts empty and fills as you scroll */
+	:global(.motion) .fill {
+		transform: scaleY(0);
+	}
+
+	.entry {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--date-col) 1fr;
+		column-gap: 3.25rem;
+		padding-bottom: 2.75rem;
+	}
+
+	.entry:last-child {
+		padding-bottom: 0;
+	}
+
+	.node {
+		position: absolute;
+		top: 0.35rem;
+		left: calc(var(--rail-x) - 6px);
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--bg);
+		border: 2px solid var(--line-strong);
+		transition:
+			border-color 0.4s,
+			background 0.4s,
+			box-shadow 0.4s,
+			transform 0.4s var(--ease-out);
+	}
+
+	.entry.lit .node,
+	:global(html:not(.motion)) .node {
+		border-color: var(--accent);
+		background: var(--accent);
+		box-shadow: 0 0 14px var(--accent);
+		transform: scale(1.1);
+	}
+
+	.entry.current.lit .node::after {
+		content: '';
+		position: absolute;
+		inset: -6px;
+		border-radius: 50%;
+		border: 1px solid var(--accent);
+		animation: ping 2s ease-out infinite;
+	}
+
+	.date {
+		margin: 0;
+		padding-top: 0.1rem;
+		text-align: right;
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		color: var(--dim);
+		transition: color 0.4s;
+	}
+
+	.entry.lit .date,
+	:global(html:not(.motion)) .date {
+		color: var(--accent);
+	}
+
+	.kind {
+		margin: 0 0 0.3rem;
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--dim);
+	}
+
+	h3 {
+		margin: 0;
+		font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+	}
+
+	.place {
+		color: var(--muted);
+		font-weight: 500;
+	}
+
+	.detail {
+		margin: 0.5rem 0 0;
+		color: var(--muted);
+		max-width: 48ch;
+	}
+
+	ul {
+		list-style: none;
+		margin: 0.85rem 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	ul li {
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		color: var(--muted);
+	}
+
+	.entry.next h3 {
+		color: var(--accent);
+	}
+
+	@keyframes ping {
+		0% {
+			transform: scale(0.8);
+			opacity: 1;
+		}
+		100% {
+			transform: scale(1.8);
+			opacity: 0;
+		}
+	}
+
+	/* Phone: the line moves to the left edge, date sits above the text */
+	@media (max-width: 640px) {
+		.track {
+			--rail-x: 6px;
+		}
+
+		.entry {
+			grid-template-columns: 1fr;
+			padding-left: 2.25rem;
+			padding-bottom: 2.25rem;
+		}
+
+		.date {
+			text-align: left;
+			margin-bottom: 0.35rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.entry.current.lit .node::after {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	import gsap from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+	gsap.registerPlugin(ScrollTrigger);
+
+	// Same 60% line for the fill and the dots, so each dot lights up
+	// exactly when the green line reaches it.
+	const track = document.querySelector<HTMLElement>('[data-timeline]');
+	const fill = document.querySelector<HTMLElement>('[data-timeline-fill]');
+
+	if (track && fill && document.documentElement.classList.contains('motion')) {
+		gsap.to(fill, {
+			scaleY: 1,
+			ease: 'none',
+			scrollTrigger: { trigger: track, start: 'top 60%', end: 'bottom 60%', scrub: 0.4 },
+		});
+
+		track.querySelectorAll<HTMLElement>('[data-timeline-entry]').forEach((entry) => {
+			ScrollTrigger.create({
+				trigger: entry,
+				start: 'top 60%',
+				toggleClass: 'lit',
+			});
+		});
+	}
+</script>
