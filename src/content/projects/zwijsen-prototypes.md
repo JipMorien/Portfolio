@@ -12,14 +12,35 @@ repos:
 
 In the industry project of my fourth semester at Fontys, our team built prototypes for Zwijsen, a Dutch educational publisher working on a new reading platform for primary schools. TellTale is my prototype, made for children in Dutch years 5 and 6 (around 8 to 10 years old).
 
+## Features at a glance
+
+<div class="loops">
+
+  <figure>
+    <video data-loop data-src="/videos/telltale/telltale-loop-paragraph-reveal.mp4" poster="/videos/telltale/telltale-loop-paragraph-reveal-poster.jpg" muted loop playsinline preload="none" aria-label="Paragraph by paragraph"></video>
+    <figcaption><strong>Paragraph by paragraph</strong> The story appears one paragraph at a time, with the child's own name in it.</figcaption>
+  </figure>
+
+  <figure>
+    <video data-loop data-src="/videos/telltale/telltale-loop-highlighter.mp4" poster="/videos/telltale/telltale-loop-highlighter-poster.jpg" muted loop playsinline preload="none" aria-label="Highlighter"></video>
+    <figcaption><strong>Highlighter</strong> Two strokes of ink per page, so the child has to pick the sentences that matter.</figcaption>
+  </figure>
+
+  <figure>
+    <video data-loop data-src="/videos/telltale/telltale-loop-rereading.mp4" poster="/videos/telltale/telltale-loop-rereading-poster.jpg" muted loop playsinline preload="none" aria-label="Reading it again"></video>
+    <figcaption><strong>Reading it again</strong> Rereading is allowed, but it costs time: the sky in the story gets a little darker.</figcaption>
+  </figure>
+
+  <figure>
+    <video data-loop data-src="/videos/telltale/telltale-loop-answering.mp4" poster="/videos/telltale/telltale-loop-answering-poster.jpg" muted loop playsinline preload="none" aria-label="Choose, then prove it"></video>
+    <figcaption><strong>Choose, then prove it</strong> After a good choice, the child taps the sentence that proves it.</figcaption>
+  </figure>
+
+</div>
+
 ## See it in action
 
 Short clips of the prototype. The app itself is in Dutch, so each clip has English captions.
-
-<figure>
-  <video src="/videos/telltale/telltale-read-choose-prove.webm" poster="/videos/telltale/telltale-read-choose-prove.jpg" controls muted playsinline preload="none"></video>
-  <figcaption>Reading, choosing and proving the choice with a sentence from the story.</figcaption>
-</figure>
 
 <figure>
   <video src="/videos/telltale/telltale-puzzle.webm" poster="/videos/telltale/telltale-puzzle.jpg" controls muted playsinline preload="none"></video>

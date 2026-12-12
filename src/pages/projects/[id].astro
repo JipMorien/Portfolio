@@ -58,6 +58,27 @@ const { title, summary, tags, year, link, repos } = project.data;
 	</main>
 </Layout>
 
+<script>
+	// Feature loops: load when they come near the screen, play while visible, pause when not.
+	// Visitors who prefer reduced motion only see the poster.
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const loopObserver = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				const video = entry.target as HTMLVideoElement;
+				if (entry.isIntersecting) {
+					if (!video.getAttribute('src') && video.dataset.src) video.src = video.dataset.src;
+					if (!reduceMotion.matches) video.play().catch(() => {});
+				} else {
+					video.pause();
+				}
+			}
+		},
+		{ rootMargin: '200px 0px' },
+	);
+	document.querySelectorAll<HTMLVideoElement>('video[data-loop]').forEach((video) => loopObserver.observe(video));
+</script>
+
 <style>
 	.project {
 		max-width: 820px;
@@ -197,6 +218,41 @@ const { title, summary, tags, year, link, repos } = project.data;
 		font-family: var(--mono);
 		font-size: 0.8rem;
 		color: var(--muted);
+	}
+
+	/* Looping feature clips (like GIFs), two per row */
+	.content :global(.loops) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2rem 1.25rem;
+		margin: 0 0 2.5rem;
+	}
+
+	.content :global(.loops figure) {
+		margin: 0;
+	}
+
+	.content :global(.loops video) {
+		aspect-ratio: 1500 / 1284;
+		margin: 0 0 0.75rem;
+		background: var(--panel);
+	}
+
+	.content :global(.loops figcaption) {
+		line-height: 1.6;
+	}
+
+	.content :global(.loops figcaption strong) {
+		display: block;
+		margin-bottom: 0.2rem;
+		color: var(--text);
+		font-weight: 600;
+	}
+
+	@media (max-width: 640px) {
+		.content :global(.loops) {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.content :global(img),
